@@ -27,25 +27,14 @@ Route::middleware(\App\Http\Middleware\ApiAuthMiddleware::class)->group(function
     Route::patch('/users/current', [\App\Http\Controllers\UserController::class, 'update']);
     Route::delete('/users/logout', [\App\Http\Controllers\UserController::class, 'logout']);
 
-    
+    // Layanan Perizinan
+    Route::get('/services', [\App\Http\Controllers\ServiceController::class, 'index']);
+    Route::get('/services/{id}', [\App\Http\Controllers\ServiceController::class, 'get'])->where('id', '[0-9]+');
+    Route::post('/services', [\App\Http\Controllers\ServiceController::class, 'create']);
 
-    // Route::post('/contacts', [\App\Http\Controllers\ContactController::class, 'create']);
-    // Route::get('/contacts', [\App\Http\Controllers\ContactController::class, 'search']);
-    // Route::get('/contacts/{id}', [\App\Http\Controllers\ContactController::class, 'get'])->where('id', '[0-9]+');
-    // Route::put('/contacts/{id}', [\App\Http\Controllers\ContactController::class, 'update'])->where('id', '[0-9]+');
-    // Route::delete('/contacts/{id}', [\App\Http\Controllers\ContactController::class, 'delete'])->where('id', '[0-9]+');
-
-    // Route::post('/contacts/{idContact}/addresses', [\App\Http\Controllers\AddressController::class, 'create'])
-    //     ->where('idContact', '[0-9]+');
-    // Route::get('/contacts/{idContact}/addresses', [\App\Http\Controllers\AddressController::class, 'list'])
-    //     ->where('idContact', '[0-9]+');
-    // Route::get('/contacts/{idContact}/addresses/{idAddress}', [\App\Http\Controllers\AddressController::class, 'get'])
-    //     ->where('idContact', '[0-9]+')
-    //     ->where('idAddress', '[0-9]+');
-    // Route::put('/contacts/{idContact}/addresses/{idAddress}', [\App\Http\Controllers\AddressController::class, 'update'])
-    //     ->where('idContact', '[0-9]+')
-    //     ->where('idAddress', '[0-9]+');
-    // Route::delete('/contacts/{idContact}/addresses/{idAddress}', [\App\Http\Controllers\AddressController::class, 'delete'])
-    //     ->where('idContact', '[0-9]+')
-    //     ->where('idAddress', '[0-9]+');
+    // Pengajuan Perizinan
+    Route::get('/applications', [\App\Http\Controllers\ApplicationController::class, 'index']);
+    Route::get('/applications/{id}', [\App\Http\Controllers\ApplicationController::class, 'get'])->where('id', '[0-9]+');
+    Route::post('/applications', [\App\Http\Controllers\ApplicationController::class, 'create']);
+    Route::patch('/applications/{id}/review', [\App\Http\Controllers\ApplicationController::class, 'review'])->where('id', '[0-9]+');
 });

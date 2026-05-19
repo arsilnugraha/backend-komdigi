@@ -18,12 +18,18 @@ class User extends Model implements Authenticatable
     protected $fillable = [
         'email',
         'password',
-        'name'
+        'name',
+        'role'
     ];
 
     public function contacts(): HasMany
     {
         return $this->hasMany(Contact::class, "user_id", "id");
+    }
+
+    public function applications(): HasMany
+    {
+        return $this->hasMany(Application::class, "user_id", "id");
     }
 
     public function getAuthIdentifierName()

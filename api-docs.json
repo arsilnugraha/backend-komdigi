@@ -1,0 +1,773 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "API Layanan Perizinan",
+        "description": "Dokumentasi API singkat untuk sistem pengelolaan Layanan Perizinan dan Pengajuan Dokumen Perizinan",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8000",
+            "description": "Server Lokal (Development)"
+        }
+    ],
+    "paths": {
+        "/api/users": {
+            "post": {
+                "tags": ["Autentikasi & Pengguna"],
+                "summary": "Registrasi Pengguna Baru",
+                "description": "Mendaftarkan akun pengguna umum baru dengan role default 'user'.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["email", "password", "name"],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "arsil@gmail.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "arsil123"
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Arsil Nugraha"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Registrasi berhasil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validasi gagal atau email sudah terdaftar"
+                    }
+                }
+            }
+        },
+        "/api/users/login": {
+            "post": {
+                "tags": ["Autentikasi & Pengguna"],
+                "summary": "Login Pengguna",
+                "description": "Autentikasi pengguna menggunakan email dan password untuk mendapatkan token akses.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["email", "password"],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "arsil@gmail.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "arsil123"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Login sukses, token dikembalikan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Email atau password salah"
+                    }
+                }
+            }
+        },
+        "/api/users/refresh": {
+            "post": {
+                "tags": ["Autentikasi & Pengguna"],
+                "summary": "Refresh Access Token",
+                "description": "Mendapatkan token akses baru menggunakan refresh token yang dikirim via header.",
+                "parameters": [
+                    {
+                        "name": "Authorization-Refresh",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "UUID Refresh Token dari login response",
+                        "example": "13dae49c-9464-4e54-9761-112a92343c81"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Token berhasil diperbarui",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "token": {
+                                                    "type": "string",
+                                                    "example": "2bfae49c-9464-4e54-9761-222a92343c82"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Refresh token tidak valid atau kedaluwarsa"
+                    }
+                }
+            }
+        },
+        "/api/users/current": {
+            "get": {
+                "tags": ["Autentikasi & Pengguna"],
+                "summary": "Ambil Data Profil Saat Ini",
+                "security": [
+                    {
+                        "TokenAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Data profil ditemukan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized / Token tidak valid"
+                    }
+                }
+            },
+            "patch": {
+                "tags": ["Autentikasi & Pengguna"],
+                "summary": "Update Profil Pengguna",
+                "security": [
+                    {
+                        "TokenAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Arsil Nugraha Update"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "newpassword123"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Profil berhasil diperbarui",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/api/users/logout": {
+            "delete": {
+                "tags": ["Autentikasi & Pengguna"],
+                "summary": "Logout Pengguna",
+                "security": [
+                    {
+                        "TokenAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Logout berhasil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "boolean",
+                                            "example": true
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/api/services": {
+            "get": {
+                "tags": ["Layanan Perizinan (Services)"],
+                "summary": "Daftar Layanan Perizinan",
+                "security": [
+                    {
+                        "TokenAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Mengembalikan daftar semua layanan perizinan beserta persyaratannya",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Service"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": ["Layanan Perizinan (Services)"],
+                "summary": "Buat Layanan Perizinan Baru (Admin Only)",
+                "security": [
+                    {
+                        "TokenAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["name", "requirements"],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Izin Mendirikan Bangunan (IMB)"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Layanan pengurusan izin untuk mendirikan bangunan perumahan."
+                                    },
+                                    "requirements": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "example": [
+                                            "Kartu Tanda Penduduk (KTP) Pemohon",
+                                            "Sertifikat Hak Milik (SHM) Tanah",
+                                            "Gambar Rencana Arsitektur Bangunan"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Layanan berhasil dibuat",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Service"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - Hanya untuk Admin"
+                    }
+                }
+            }
+        },
+        "/api/services/{id}": {
+            "get": {
+                "tags": ["Layanan Perizinan (Services)"],
+                "summary": "Detail Layanan Perizinan",
+                "security": [
+                    {
+                        "TokenAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "ID Layanan"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Layanan ditemukan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Service"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Layanan tidak ditemukan"
+                    }
+                }
+            }
+        },
+        "/api/applications": {
+            "get": {
+                "tags": ["Pengajuan Perizinan (Applications)"],
+                "summary": "Daftar Pengajuan Perizinan",
+                "description": "Jika login sebagai Admin, mengembalikan semua pengajuan. Jika login sebagai User, mengembalikan pengajuan miliknya sendiri.",
+                "security": [
+                    {
+                        "TokenAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Daftar pengajuan berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Application"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": ["Pengajuan Perizinan (Applications)"],
+                "summary": "Buat Pengajuan Baru (User Only)",
+                "description": "Mengirimkan formulir pengajuan berserta berkas-berkas syarat dalam format Multipart Form-Data.",
+                "security": [
+                    {
+                        "TokenAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["service_id", "documents"],
+                                "properties": {
+                                    "service_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "documents": {
+                                        "type": "object",
+                                        "description": "Key adalah ID Persyaratan (Requirement ID) dan Value adalah file PDF/Image",
+                                        "additionalProperties": {
+                                            "type": "string",
+                                            "format": "binary"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Pengajuan berhasil dikirim",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Application"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Dokumen persyaratan kurang lengkap atau format salah"
+                    }
+                }
+            }
+        },
+        "/api/applications/{id}": {
+            "get": {
+                "tags": ["Pengajuan Perizinan (Applications)"],
+                "summary": "Detail Pengajuan Perizinan",
+                "security": [
+                    {
+                        "TokenAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "ID Pengajuan"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Data pengajuan ditemukan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Application"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - Tidak boleh melihat pengajuan orang lain"
+                    },
+                    "404": {
+                        "description": "Pengajuan tidak ditemukan"
+                    }
+                }
+            }
+        },
+        "/api/applications/{id}/review": {
+            "patch": {
+                "tags": ["Pengajuan Perizinan (Applications)"],
+                "summary": "Review Pengajuan Perizinan (Admin Only)",
+                "description": "Menyetujui (approved) atau menolak (rejected) pengajuan perizinan.",
+                "security": [
+                    {
+                        "TokenAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "ID Pengajuan"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["status"],
+                                "properties": {
+                                    "status": {
+                                        "type": "string",
+                                        "enum": ["approved", "rejected"],
+                                        "example": "rejected"
+                                    },
+                                    "rejection_reason": {
+                                        "type": "string",
+                                        "description": "Wajib diisi jika status adalah rejected",
+                                        "example": "Berkas Sertifikat Tanah tidak terlihat jelas / buram. Silakan unggah kembali."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Review berhasil disimpan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Application"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - Hanya untuk Admin"
+                    },
+                    "404": {
+                        "description": "Pengajuan tidak ditemukan"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "TokenAuth": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "Authorization",
+                "description": "Masukkan UUID token Anda dari login response ke dalam header Authorization"
+            }
+        },
+        "schemas": {
+            "UserResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "email": {
+                                "type": "string",
+                                "example": "arsil@gmail.com"
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Arsil Nugraha"
+                            },
+                            "role": {
+                                "type": "string",
+                                "example": "user"
+                            },
+                            "token": {
+                                "type": "string",
+                                "example": "13dae49c-9464-4e54-9761-112a92343c81"
+                            },
+                            "refresh_token": {
+                                "type": "string",
+                                "example": "44bae49c-9464-4e54-9761-333a92343c83"
+                            }
+                        }
+                    }
+                }
+            },
+            "Service": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Izin Mendirikan Bangunan (IMB)"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "Layanan pengurusan izin untuk mendirikan bangunan perumahan."
+                    },
+                    "requirements": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer",
+                                    "example": 1
+                                },
+                                "service_id": {
+                                    "type": "integer",
+                                    "example": 1
+                                },
+                                "name": {
+                                    "type": "string",
+                                    "example": "Kartu Tanda Penduduk (KTP) Pemohon"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "Application": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "user_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "service_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": ["pending", "approved", "rejected"],
+                        "example": "pending"
+                    },
+                    "rejection_reason": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": null
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-05-19T04:20:00Z"
+                    },
+                    "user": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Arsil Nugraha"
+                            },
+                            "email": {
+                                "type": "string",
+                                "example": "arsil@gmail.com"
+                            }
+                        }
+                    },
+                    "service": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Izin Mendirikan Bangunan (IMB)"
+                            }
+                        }
+                    },
+                    "application_documents": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer",
+                                    "example": 1
+                                },
+                                "application_id": {
+                                    "type": "integer",
+                                    "example": 1
+                                },
+                                "requirement_id": {
+                                    "type": "integer",
+                                    "example": 1
+                                },
+                                "file_path": {
+                                    "type": "string",
+                                    "example": "documents/xyz123abc.pdf"
+                                },
+                                "requirement": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": "Kartu Tanda Penduduk (KTP) Pemohon"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
